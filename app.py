@@ -2,9 +2,18 @@ import streamlit as st
 import pickle
 import pandas as pd
 import requests
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 movies = pd.read_csv("clean_movies.csv")
-similarity = pickle.load(open("similarity.pkl",'rb'))
+@st.cache_resource
+def create_similarity():
+    cv = CountVectorizer(max_features=5000, stop_words='english')
+    vectors = cv.fit_transform(movies['tags']).toarray()
+    similarity = cosine_similarity(vectors)
+    return similarity
+
+similarity = create_similarity()
 
 
 def fetch_posters(movie_title):
